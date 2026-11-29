@@ -1,22 +1,30 @@
 <!doctype html>
 <html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GIPHY API - Com3_3.1 & Com3_3.2</title>
+  </head>
+  <body>
+    <div>
+      <h2>GIPHY API - Losowy GIF (Com3_3.1)</h2>
+      <input type="text" id="tagInput" placeholder="Opcjonalny tag (np. cat):" />
+      <button id="randomGifBtn">Pobierz losowy GIF</button>
+    </div>
 
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GIPHY Random GIF - Com3_3.1</title>
-</head>
+    <hr style="margin: 15px 0" />
 
-<body>
-  <div>
-    <h2>GIPHY API - Losowy GIF (Com3_3.1)</h2>
-    <input type="text" id="tagInput" placeholder="Opcjonalny tag (np. cat):" />
-    <button id="randomGifBtn">Pobierz losowy GIF</button>
-  </div>
+    <div>
+      <h2>GIPHY API - Wyszukiwarka GIF (Com3_3.2)</h2>
+      <input type="text" id="searchInput" placeholder="Wpisz szukaną frazę (np. funny dog):" />
+      <button id="searchGifBtn">Szukaj GIF-ów</button>
+    </div>
 
-  <div id="answer" style="margin-top: 20px"></div>
+    <div id="answer" style="margin-top: 20px"></div>
 
-  <div id="pop" style="
+    <div
+      id="pop"
+      style="
         display: none;
         position: fixed;
         top: 0;
@@ -27,21 +35,23 @@
         justify-content: center;
         align-items: center;
         z-index: 9999;
-      ">
-    <div style="
+      "
+    >
+      <div
+        style="
           background-color: #007bff;
           color: white;
           padding: 30px 50px;
           border-radius: 8px;
           font-size: 20px;
           font-weight: bold;
-        ">
-      Loading...
+        "
+      >
+        Loading...
+      </div>
     </div>
-  </div>
 
-  <script src="env.js"></script>
-  <script src="script.js"></script>
-</body>
-
+    <script src="env.js"></script>
+    <script src="script.js"></script>
+  </body>
 </html>
