@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GIPHY API - Com3_3.1 & Com3_3.2</title>
+    <title>GIPHY API - Paginacja</title>
   </head>
   <body>
     <div>
@@ -15,12 +15,19 @@
     <hr style="margin: 15px 0" />
 
     <div>
-      <h2>GIPHY API - Wyszukiwarka GIF (Com3_3.2)</h2>
+      <h2>GIPHY API - Wyszukiwarka GIF z paginacją (Com3_3.2+)</h2>
       <input type="text" id="searchInput" placeholder="Wpisz szukaną frazę (np. funny dog):" />
+      <label for="limitSelect">Wyników na stronę:</label>
+      <select id="limitSelect">
+        <option value="8">8</option>
+        <option value="12" selected>12</option>
+        <option value="24">24</option>
+      </select>
       <button id="searchGifBtn">Szukaj GIF-ów</button>
     </div>
 
     <div id="answer" style="margin-top: 20px"></div>
+    <div id="pagination" style="margin-top: 20px; display: flex; align-items: center; gap: 15px;"></div>
 
     <div
       id="pop"

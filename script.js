@@ -3,10 +3,15 @@
   const tagInput = document.getElementById("tagInput");
   const searchGifBtn = document.getElementById("searchGifBtn");
   const searchInput = document.getElementById("searchInput");
+  const limitSelect = document.getElementById("limitSelect");
   const answer = document.getElementById("answer");
+  const paginationContainer = document.getElementById("pagination");
   const pops = document.getElementById("pop");
 
   const apiKey = typeof getGiphyApiKey === "function" ? getGiphyApiKey() : "";
+
+  let currentQuery = "";
+  let currentOffset = 0;
 
   randomGifBtn.addEventListener("click", function () {
     if (!apiKey || apiKey === "TUTAJ_WKLEJ_SWOJ_KLUCZ_GIPHY") {
@@ -24,6 +29,7 @@
 
     pops.style.display = "flex";
     answer.innerHTML = "";
+    paginationContainer.innerHTML = "";
 
     fetch(`https://api.giphy.com/v1/gifs/random?${params.toString()}`)
       .then((response) => {
@@ -61,29 +67,24 @@
       });
   });
 
-  searchGifBtn.addEventListener("click", function () {
+  function fetchGifs(query, offset) {
     if (!apiKey || apiKey === "TUTAJ_WKLEJ_SWOJ_KLUCZ_GIPHY") {
       answer.innerHTML =
         "<p style='color: red;'>Błąd: Uzupełnij swój klucz API GIPHY w pliku env.js!</p>";
       return;
     }
 
-    const query = searchInput.value.trim();
-    if (!query) {
-      answer.innerHTML =
-        "<p style='color: red;'>Wpisz frazę, aby wyszukać GIF-y!</p>";
-      return;
-    }
+    const limit = parseInt(limitSelect.value, 10) || 12;
 
     const params = new URLSearchParams({
       api_key: apiKey,
       q: query,
-      limit: 12,
+      limit: limit,
+      offset: offset,
       rating: "g",
     });
 
     pops.style.display = "flex";
-    answer.innerHTML = "";
 
     fetch(`https://api.giphy.com/v1/gifs/search?${params.toString()}`)
       .then((response) => {
@@ -95,15 +96,27 @@
         return response.json();
       })
       .then((result) => {
-        console.log("Wyniki wyszukiwania GIPHY:", result);
+        console.log("Wyniki wyszukiwania GIPHY z paginacją:", result);
         const gifs = result.data || [];
+        const pagination = result.pagination || {
+          total_count: 0,
+          count: 0,
+          offset: 0,
+        };
 
         if (gifs.length === 0) {
           answer.innerHTML = `<p>Brak wyników dla frazy: <strong>${query}</strong>.</p>`;
+          paginationContainer.innerHTML = "";
           return;
         }
 
-        let html = `<h3>Wyniki wyszukiwania dla: "${query}"</h3>`;
+        currentQuery = query;
+        currentOffset = offset;
+
+        const currentPage = Math.floor(offset / limit) + 1;
+        const totalPages = Math.ceil(pagination.total_count / limit);
+
+        let html = `<h3>Wyniki wyszukiwania dla: "${query}" (znaleziono: ${pagination.total_count})</h3>`;
         html += `<div style="display: flex; flex-wrap: wrap; gap: 15px;">`;
 
         gifs.forEach((gif) => {
@@ -120,13 +133,56 @@
 
         html += `</div>`;
         answer.innerHTML = html;
+
+        const hasPrev = offset > 0;
+        const hasNext = offset + pagination.count < pagination.total_count;
+
+        paginationContainer.innerHTML = `
+          <button id="prevPageBtn" ${!hasPrev ? "disabled" : ""}>&laquo; Poprzednia</button>
+          <span>Strona <strong>${currentPage}</strong> z <strong>${totalPages}</strong></span>
+          <button id="nextPageBtn" ${!hasNext ? "disabled" : ""}>Następna &raquo;</button>
+        `;
+
+        document
+          .getElementById("prevPageBtn")
+          .addEventListener("click", function () {
+            const newOffset = Math.max(0, currentOffset - limit);
+            fetchGifs(currentQuery, newOffset);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+
+        document
+          .getElementById("nextPageBtn")
+          .addEventListener("click", function () {
+            const newOffset = currentOffset + limit;
+            fetchGifs(currentQuery, newOffset);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
       })
       .catch((error) => {
         console.error("Wystąpił błąd GIPHY (/search):", error);
         answer.innerHTML = `<p style="color: red;">Wystąpił błąd podczas pobierania danych: ${error.message}</p>`;
+        paginationContainer.innerHTML = "";
       })
       .finally(() => {
         pops.style.display = "none";
       });
+  }
+
+  searchGifBtn.addEventListener("click", function () {
+    const query = searchInput.value.trim();
+    if (!query) {
+      answer.innerHTML =
+        "<p style='color: red;'>Wpisz frazę, aby wyszukać GIF-y!</p>";
+      paginationContainer.innerHTML = "";
+      return;
+    }
+    fetchGifs(query, 0);
+  });
+
+  searchInput.addEventListener("keydown", function (event) {
+    if (event.key === "Enter") {
+      searchGifBtn.click();
+    }
   });
 })();
